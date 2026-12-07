@@ -1,3 +1,4 @@
+import { CDPServer } from "@lightpanda/browser";
 import { test as base, chromium } from "@playwright/test";
 import { AboutPage } from "../pages/AboutPage";
 import { HomePage } from "../pages/HomePage";
@@ -5,7 +6,6 @@ import { Navigation } from "../pages/Navigation";
 import { ProjectsPage } from "../pages/ProjectsPage";
 import { SeoPage } from "../pages/SeoPage";
 import { ThemeToggle } from "../pages/ThemeToggle";
-import { LIGHTPANDA_WS_ENDPOINT } from "./lightpanda";
 
 export const test = base.extend<{
 	homePage: HomePage;
@@ -20,9 +20,16 @@ export const test = base.extend<{
 		{},
 		use,
 	) => {
-		const browser = await chromium.connectOverCDP(LIGHTPANDA_WS_ENDPOINT);
-		await use(browser);
-		await browser.close();
+		// One Lightpanda CDP server per worker, on a free port. CDPServer.launch
+		// waits for readiness and close() stops the process.
+		const server = await CDPServer.launch();
+		try {
+			const browser = await chromium.connectOverCDP(server.wsEndpoint);
+			await use(browser);
+			await browser.close();
+		} finally {
+			await server.close();
+		}
 	},
 	context: async ({ context }, use) => {
 		// Exclude all e2e runs from Umami analytics.

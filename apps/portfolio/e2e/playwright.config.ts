@@ -9,8 +9,6 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
 	reporter: process.env.CI ? "dot" : "list",
-	globalSetup: "./fixtures/globalSetup.ts",
-	globalTeardown: "./fixtures/globalTeardown.ts",
 	use: {
 		baseURL: BASE_URL,
 		trace: "on-first-retry",
