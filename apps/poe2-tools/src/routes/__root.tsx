@@ -1,104 +1,111 @@
-import { TanStackDevtools } from '@tanstack/react-devtools'
-import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { absoluteUrl, DEFAULT_OG_IMAGE, FAVICON_PATH, SITE_DESCRIPTION, SITE_NAME, THEME_COLOR } from '#/constants/seo'
-import { Footer, Nav } from '../components/molecules'
+import { TanStackDevtools } from "@tanstack/react-devtools";
+import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import {
+  absoluteUrl,
+  DEFAULT_OG_IMAGE,
+  FAVICON_PATH,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  THEME_COLOR,
+} from "#/constants/seo";
+import { Footer, Nav } from "../components/molecules";
 
-import appCss from '../styles.css?url'
+import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
   head: ({ matches }) => {
-    const currentPathname = matches.at(-1)?.pathname ?? '/'
+    const currentPathname = matches.at(-1)?.pathname ?? "/";
 
     return {
       meta: [
         {
-          charSet: 'utf-8',
+          charSet: "utf-8",
         },
         {
-          name: 'viewport',
-          content: 'width=device-width, initial-scale=1',
+          name: "viewport",
+          content: "width=device-width, initial-scale=1",
         },
         {
           title: SITE_NAME,
         },
         {
-          name: 'description',
+          name: "description",
           content: SITE_DESCRIPTION,
         },
         {
-          name: 'theme-color',
+          name: "theme-color",
           content: THEME_COLOR,
         },
         {
-          property: 'og:title',
+          property: "og:title",
           content: SITE_NAME,
         },
         {
-          property: 'og:description',
+          property: "og:description",
           content: SITE_DESCRIPTION,
         },
         {
-          property: 'og:type',
-          content: 'website',
+          property: "og:type",
+          content: "website",
         },
         {
-          property: 'og:url',
+          property: "og:url",
           content: absoluteUrl(currentPathname),
         },
         {
-          property: 'og:image',
+          property: "og:image",
           content: absoluteUrl(DEFAULT_OG_IMAGE),
         },
         {
-          name: 'twitter:card',
-          content: 'summary_large_image',
+          name: "twitter:card",
+          content: "summary_large_image",
         },
         {
-          name: 'twitter:title',
+          name: "twitter:title",
           content: SITE_NAME,
         },
         {
-          name: 'twitter:description',
+          name: "twitter:description",
           content: SITE_DESCRIPTION,
         },
         {
-          name: 'twitter:url',
+          name: "twitter:url",
           content: absoluteUrl(currentPathname),
         },
         {
-          name: 'twitter:image',
+          name: "twitter:image",
           content: absoluteUrl(DEFAULT_OG_IMAGE),
         },
       ],
       links: [
         {
-          rel: 'stylesheet',
+          rel: "stylesheet",
           href: appCss,
         },
         {
-          rel: 'preconnect',
-          href: 'https://fonts.googleapis.com',
+          rel: "preconnect",
+          href: "https://fonts.googleapis.com",
         },
         {
-          rel: 'preconnect',
-          href: 'https://fonts.gstatic.com',
-          crossOrigin: 'anonymous',
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+          crossOrigin: "anonymous",
         },
         {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap',
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap",
         },
         {
-          rel: 'icon',
+          rel: "icon",
           href: FAVICON_PATH,
         },
       ],
-    }
+    };
   },
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
-})
+});
 
 function NotFound() {
   return (
@@ -106,7 +113,7 @@ function NotFound() {
       <h1 className="text-2xl font-bold text-light-a0">404</h1>
       <p className="text-light-a0">The requested page could not be found.</p>
     </div>
-  )
+  );
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -130,11 +137,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         </main>
         <TanStackDevtools
           config={{
-            position: 'bottom-right',
+            position: "bottom-right",
           }}
           plugins={[
             {
-              name: 'Tanstack Router',
+              name: "Tanstack Router",
               render: <TanStackRouterDevtoolsPanel />,
             },
           ]}
@@ -142,5 +149,5 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
+  );
 }

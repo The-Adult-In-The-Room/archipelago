@@ -1,4 +1,4 @@
-import { FaHeart, FaPaintBrush } from 'react-icons/fa'
+import { FaHeart, FaPaintBrush } from "react-icons/fa";
 
 const Footer = () => {
   return (
@@ -15,15 +15,27 @@ const Footer = () => {
         </a>
       </p>
       <p className="flex items-center gap-1">
-        <FaPaintBrush color="#cf168f" /> Designed by{' '}
-        <a href="https://thedesignerdev.com/" className="flex items-center gap-1">
+        <FaPaintBrush color="#cf168f" /> Designed by{" "}
+        <a
+          href="https://thedesignerdev.com/"
+          className="flex items-center gap-1"
+        >
           The Designer Dev
         </a>
       </p>
-      <a href="https://github.com/The-Adult-In-The-Room/poe2-tools" target="_blank" rel="noreferrer">
+      <a
+        href="https://github.com/The-Adult-In-The-Room/poe2-tools"
+        target="_blank"
+        rel="noreferrer"
+      >
         View source code
       </a>
-      <a href="https://ko-fi.com/me_am" target="_blank" rel="noreferrer" className="flex">
+      <a
+        href="https://ko-fi.com/me_am"
+        target="_blank"
+        rel="noreferrer"
+        className="flex"
+      >
         Buy me a coffee
         <img
           src="https://storage.ko-fi.com/cdn/brandasset/logo_white_stroke.png?"
@@ -32,7 +44,7 @@ const Footer = () => {
         />
       </a>
     </footer>
-  )
-}
+  );
+};
 
-export default Footer
+export default Footer;

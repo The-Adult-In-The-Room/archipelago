@@ -1,58 +1,80 @@
-import { useState } from 'react'
-import { CalcHistory, Card, Input, Typography } from '#/components'
-import { allDmgTypes, dpsCalcInitialCalculations, dpsCalcInitialFormValues } from '#/data/constants'
-import type { Calculations, FormKeys, FormValues, HistoricCalculation } from '#/types'
-import { createCards, findItemName, findStatValues, handleDpsCalculations } from '#/utils'
+import { useState } from "react";
+import { CalcHistory, Card, Input, Typography } from "#/components";
+import {
+  allDmgTypes,
+  dpsCalcInitialCalculations,
+  dpsCalcInitialFormValues,
+} from "#/data/constants";
+import type {
+  Calculations,
+  FormKeys,
+  FormValues,
+  HistoricCalculation,
+} from "#/types";
+import {
+  createCards,
+  findItemName,
+  findStatValues,
+  handleDpsCalculations,
+} from "#/utils";
 
 const DpsCalc = (): React.JSX.Element => {
-  const [textAreaValue, setTextAreaValue] = useState<string>('')
-  const [calculations, setCalculations] = useState<Calculations>(dpsCalcInitialCalculations)
-  const [formValues, setFormValues] = useState<FormValues>(dpsCalcInitialFormValues)
-  const [historicCalculations, setHistoricCalculations] = useState<HistoricCalculation[]>([])
+  const [textAreaValue, setTextAreaValue] = useState<string>("");
+  const [calculations, setCalculations] = useState<Calculations>(
+    dpsCalcInitialCalculations,
+  );
+  const [formValues, setFormValues] = useState<FormValues>(
+    dpsCalcInitialFormValues,
+  );
+  const [historicCalculations, setHistoricCalculations] = useState<
+    HistoricCalculation[]
+  >([]);
 
   const createHistoricItem = () => {
-    const itemName = findItemName(textAreaValue)
+    const itemName = findItemName(textAreaValue);
     const newHistoricItem: HistoricCalculation = {
       ...calculations,
       id: crypto.randomUUID(),
       itemName,
-    }
+    };
 
-    setHistoricCalculations((prev) => [newHistoricItem, ...prev])
-  }
+    setHistoricCalculations((prev) => [newHistoricItem, ...prev]);
+  };
 
-  const hasCalculations = calculations.totalDps > 0
+  const hasCalculations = calculations.totalDps > 0;
 
   const onReset = (): void => {
     if (!hasCalculations) {
-      return
+      return;
     }
-    setCalculations(dpsCalcInitialCalculations)
-    setTextAreaValue('')
-    setFormValues(dpsCalcInitialFormValues)
-    createHistoricItem()
-  }
+    setCalculations(dpsCalcInitialCalculations);
+    setTextAreaValue("");
+    setFormValues(dpsCalcInitialFormValues);
+    createHistoricItem();
+  };
 
-  const onTextAreaChange = (event: React.ChangeEvent<HTMLTextAreaElement>): void => {
-    setTextAreaValue(event.target.value)
-    const lines = event.target.value.split('\n')
-    const stats = findStatValues(lines)
+  const onTextAreaChange = (
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ): void => {
+    setTextAreaValue(event.target.value);
+    const lines = event.target.value.split("\n");
+    const stats = findStatValues(lines);
 
-    setFormValues((prev) => ({ ...prev, ...stats }))
-    const calcs = handleDpsCalculations(stats)
-    setCalculations(calcs)
-  }
+    setFormValues((prev) => ({ ...prev, ...stats }));
+    const calcs = handleDpsCalculations(stats);
+    setCalculations(calcs);
+  };
 
   const onChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    const { id, value } = event.target
+    const { id, value } = event.target;
 
-    setFormValues((prev) => ({ ...prev, [id]: value }))
-    const calcs = handleDpsCalculations({ ...formValues, [id]: value })
-    setCalculations(calcs)
-  }
+    setFormValues((prev) => ({ ...prev, [id]: value }));
+    const calcs = handleDpsCalculations({ ...formValues, [id]: value });
+    setCalculations(calcs);
+  };
 
-  const itemName = findItemName(textAreaValue)
-  const cardsToDisplay = createCards(calculations)
+  const itemName = findItemName(textAreaValue);
+  const cardsToDisplay = createCards(calculations);
 
   return (
     <div data-testid="dpsCalc" className="flex flex-col px-4">
@@ -92,11 +114,14 @@ const DpsCalc = (): React.JSX.Element => {
           />
 
           {allDmgTypes.map((type) => {
-            const minId = `${type}Min` as FormKeys
-            const maxId = `${type}Max` as FormKeys
+            const minId = `${type}Min` as FormKeys;
+            const maxId = `${type}Max` as FormKeys;
 
             return (
-              <div key={type} className="flex gap-4 justify-between md:justify-start">
+              <div
+                key={type}
+                className="flex gap-4 justify-between md:justify-start"
+              >
                 <Input
                   className="max-w-[185px]"
                   id={minId}
@@ -114,7 +139,7 @@ const DpsCalc = (): React.JSX.Element => {
                   onChange={onChange}
                 />
               </div>
-            )
+            );
           })}
 
           <button
@@ -135,14 +160,25 @@ const DpsCalc = (): React.JSX.Element => {
                 <h4>{itemName[1]}</h4>
               </div>
             )}
-            <div className="flex flex-col w-full gap-4" data-testid="calculationResults">
-              <div className="max-h-[34px] py-2 px-4 bg-primary-a50 rounded-lg" data-testid="totalDps">
-                <p className="text-dark-a0 text-sm font-semibold">TOTAL DPS: {calculations.totalDps.toFixed(2)}</p>
+            <div
+              className="flex flex-col w-full gap-4"
+              data-testid="calculationResults"
+            >
+              <div
+                className="max-h-[34px] py-2 px-4 bg-primary-a50 rounded-lg"
+                data-testid="totalDps"
+              >
+                <p className="text-dark-a0 text-sm font-semibold">
+                  TOTAL DPS: {calculations.totalDps.toFixed(2)}
+                </p>
               </div>
 
               <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:justify-between">
                 {cardsToDisplay.map(({ label, value, color, testId }) => (
-                  <div key={label} className="md:w-[calc(50%-1rem)] md:min-w-[250px]">
+                  <div
+                    key={label}
+                    className="md:w-[calc(50%-1rem)] md:min-w-[250px]"
+                  >
                     <Card key={label} color={color} data-testid={testId}>
                       <Typography variant="cardTitle">{label}</Typography>
                       <Typography variant="card">{value.toFixed(2)}</Typography>
@@ -154,10 +190,12 @@ const DpsCalc = (): React.JSX.Element => {
           </>
         ) : null}
 
-        {historicCalculations.length ? <CalcHistory calcs={historicCalculations} /> : null}
+        {historicCalculations.length ? (
+          <CalcHistory calcs={historicCalculations} />
+        ) : null}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default DpsCalc
+export default DpsCalc;

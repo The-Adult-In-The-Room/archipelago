@@ -1,12 +1,12 @@
-import tailwindcss from '@tailwindcss/vite'
-import { devtools } from '@tanstack/devtools-vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import { redact } from '@tanstack/redact/vite'
-import viteReact from '@vitejs/plugin-react'
-import { nitro } from 'nitro/vite'
-import { defineConfig } from 'vite'
+import tailwindcss from "@tailwindcss/vite";
+import { devtools } from "@tanstack/devtools-vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { redact } from "@tanstack/redact/vite";
+import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
 
-const prerenderPages = [{ path: '/' }]
+const prerenderPages = [{ path: "/" }];
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -27,4 +27,4 @@ export default defineConfig({
       features: { activity: false, fragmentRefs: false, portal: false },
     }),
   ],
-})
+});

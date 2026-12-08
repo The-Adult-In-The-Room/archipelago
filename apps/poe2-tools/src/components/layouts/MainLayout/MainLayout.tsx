@@ -1,6 +1,8 @@
-import { Footer, Nav } from '../../molecules'
+import { Footer, Nav } from "../../molecules";
 
-const MainLayout = ({ children }: React.PropsWithChildren): React.JSX.Element => {
+const MainLayout = ({
+  children,
+}: React.PropsWithChildren): React.JSX.Element => {
   return (
     <main className="flex flex-col">
       <Nav />
@@ -9,7 +11,7 @@ const MainLayout = ({ children }: React.PropsWithChildren): React.JSX.Element =>
         <Footer />
       </article>
     </main>
-  )
-}
+  );
+};
 
-export default MainLayout
+export default MainLayout;

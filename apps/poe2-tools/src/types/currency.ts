@@ -1,3 +1,3 @@
-import type { currencyCategories } from '#/constants/currency'
+import type { currencyCategories } from "#/constants/currency";
 
-export type CurrencyCategory = (typeof currencyCategories)[number]
+export type CurrencyCategory = (typeof currencyCategories)[number];

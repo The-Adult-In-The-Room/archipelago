@@ -1,25 +1,30 @@
-import { createServerFn } from '@tanstack/react-start'
-import type { z } from 'zod'
-import { POE_NINJA_BASE_DEFAULT } from '#/constants/poeNinja'
-import type { CurrencyOverview, League } from '#/types'
-import { currencyOverviewSchema, currencySearchSchema, leagueArraySchema } from './currencySchemas'
+import { createServerFn } from "@tanstack/react-start";
+import type { z } from "zod";
+import { POE_NINJA_BASE_DEFAULT } from "#/constants/poeNinja";
+import type { CurrencyOverview, League } from "#/types";
+import {
+  currencyOverviewSchema,
+  currencySearchSchema,
+  leagueArraySchema,
+} from "./currencySchemas";
 
 function getPoeNinjaBase(): string {
-  return process.env.POE_NINJA_BASE ?? POE_NINJA_BASE_DEFAULT
+  return process.env.POE_NINJA_BASE ?? POE_NINJA_BASE_DEFAULT;
 }
 
-export const USER_AGENT = 'poe2-tools (https://github.com/The-Adult-In-The-Room/poe2-tools)'
-export const CACHE_TTL_MS = 5 * 60 * 1000
-const CACHE_MAX_SIZE = 50
+export const USER_AGENT =
+  "poe2-tools (https://github.com/The-Adult-In-The-Room/poe2-tools)";
+export const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_MAX_SIZE = 50;
 
 interface CacheEntry<T> {
-  data: T
-  timestamp: number
-  lastAccessed: number
+  data: T;
+  timestamp: number;
+  lastAccessed: number;
 }
 
 class BoundedTtlCache {
-  #cache = new Map<string, CacheEntry<unknown>>()
+  #cache = new Map<string, CacheEntry<unknown>>();
 
   constructor(
     private readonly maxSize: number,
@@ -27,51 +32,51 @@ class BoundedTtlCache {
   ) {}
 
   get<T>(key: string): T | undefined {
-    const entry = this.#cache.get(key)
-    if (!entry) return undefined
+    const entry = this.#cache.get(key);
+    if (!entry) return undefined;
 
     if (Date.now() - entry.timestamp > this.ttlMs) {
-      this.#cache.delete(key)
-      return undefined
+      this.#cache.delete(key);
+      return undefined;
     }
 
-    entry.lastAccessed = Date.now()
-    return entry.data as T
+    entry.lastAccessed = Date.now();
+    return entry.data as T;
   }
 
   set<T>(key: string, data: T): void {
-    const now = Date.now()
-    this.#cache.set(key, { data, timestamp: now, lastAccessed: now })
-    this.#evictIfNeeded()
+    const now = Date.now();
+    this.#cache.set(key, { data, timestamp: now, lastAccessed: now });
+    this.#evictIfNeeded();
   }
 
   clear(): void {
-    this.#cache.clear()
+    this.#cache.clear();
   }
 
   #evictIfNeeded(): void {
     while (this.#cache.size > this.maxSize) {
-      let oldestKey = ''
-      let oldestTime = Number.POSITIVE_INFINITY
+      let oldestKey = "";
+      let oldestTime = Number.POSITIVE_INFINITY;
 
       for (const [key, entry] of this.#cache) {
         if (entry.lastAccessed < oldestTime) {
-          oldestTime = entry.lastAccessed
-          oldestKey = key
+          oldestTime = entry.lastAccessed;
+          oldestKey = key;
         }
       }
 
-      this.#cache.delete(oldestKey)
+      this.#cache.delete(oldestKey);
     }
   }
 }
 
-const cache = new BoundedTtlCache(CACHE_MAX_SIZE, CACHE_TTL_MS)
+const cache = new BoundedTtlCache(CACHE_MAX_SIZE, CACHE_TTL_MS);
 
 export class PoeNinjaNetworkError extends Error {
   constructor(message: string, options?: ErrorOptions) {
-    super(message, options)
-    this.name = 'PoeNinjaNetworkError'
+    super(message, options);
+    this.name = "PoeNinjaNetworkError";
   }
 }
 
@@ -81,15 +86,15 @@ export class PoeNinjaApiError extends Error {
     public readonly status: number,
     public readonly statusText: string,
   ) {
-    super(message)
-    this.name = 'PoeNinjaApiError'
+    super(message);
+    this.name = "PoeNinjaApiError";
   }
 }
 
 export class PoeNinjaParseError extends Error {
   constructor(message: string, options?: ErrorOptions) {
-    super(message, options)
-    this.name = 'PoeNinjaParseError'
+    super(message, options);
+    this.name = "PoeNinjaParseError";
   }
 }
 
@@ -98,25 +103,29 @@ export class PoeNinjaValidationError extends Error {
     message: string,
     public readonly issues: ReadonlyArray<z.core.$ZodIssue>,
   ) {
-    super(message)
-    this.name = 'PoeNinjaValidationError'
+    super(message);
+    this.name = "PoeNinjaValidationError";
   }
 }
 
-async function fetchFromPoeNinja<T>(url: string, cacheKey: string, schema: z.ZodType<T>): Promise<T> {
-  const cached = cache.get<T>(cacheKey)
-  if (cached !== undefined) return cached
+async function fetchFromPoeNinja<T>(
+  url: string,
+  cacheKey: string,
+  schema: z.ZodType<T>,
+): Promise<T> {
+  const cached = cache.get<T>(cacheKey);
+  if (cached !== undefined) return cached;
 
-  let response: Response
+  let response: Response;
   try {
     response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-    })
+      headers: { "User-Agent": USER_AGENT },
+    });
   } catch (error) {
     throw new PoeNinjaNetworkError(
-      `Failed to reach poe.ninja: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      `Failed to reach poe.ninja: ${error instanceof Error ? error.message : "Unknown error"}`,
       { cause: error },
-    )
+    );
   }
 
   if (!response.ok) {
@@ -124,50 +133,63 @@ async function fetchFromPoeNinja<T>(url: string, cacheKey: string, schema: z.Zod
       `poe.ninja API error: ${response.status} ${response.statusText}`,
       response.status,
       response.statusText,
-    )
+    );
   }
 
-  let rawData: unknown
+  let rawData: unknown;
   try {
-    rawData = await response.json()
+    rawData = await response.json();
   } catch (error) {
     throw new PoeNinjaParseError(
-      `Invalid JSON from poe.ninja: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      `Invalid JSON from poe.ninja: ${error instanceof Error ? error.message : "Unknown error"}`,
       { cause: error },
-    )
+    );
   }
 
-  const result = schema.safeParse(rawData)
+  const result = schema.safeParse(rawData);
   if (!result.success) {
-    throw new PoeNinjaValidationError('poe.ninja response failed validation', result.error.issues)
+    throw new PoeNinjaValidationError(
+      "poe.ninja response failed validation",
+      result.error.issues,
+    );
   }
 
-  cache.set(cacheKey, result.data)
-  return result.data
+  cache.set(cacheKey, result.data);
+  return result.data;
 }
 
 export async function fetchLeaguesHandler(): Promise<League[]> {
-  return fetchFromPoeNinja<League[]>(`${getPoeNinjaBase()}/leagues`, 'leagues', leagueArraySchema)
+  return fetchFromPoeNinja<League[]>(
+    `${getPoeNinjaBase()}/leagues`,
+    "leagues",
+    leagueArraySchema,
+  );
 }
 
 export async function fetchCurrencyOverviewHandler(ctx: {
-  data: z.infer<typeof currencySearchSchema>
+  data: z.infer<typeof currencySearchSchema>;
 }): Promise<CurrencyOverview> {
-  const { league, type } = ctx.data
-  const url = `${getPoeNinjaBase()}/exchange/current/overview?league=${encodeURIComponent(league)}&type=${type}`
-  const cacheKey = `overview:${league}:${type}`
-  return fetchFromPoeNinja<CurrencyOverview>(url, cacheKey, currencyOverviewSchema)
+  const { league, type } = ctx.data;
+  const url = `${getPoeNinjaBase()}/exchange/current/overview?league=${encodeURIComponent(league)}&type=${type}`;
+  const cacheKey = `overview:${league}:${type}`;
+  return fetchFromPoeNinja<CurrencyOverview>(
+    url,
+    cacheKey,
+    currencyOverviewSchema,
+  );
 }
 
-export const fetchLeagues = createServerFn({ method: 'GET' }).handler(fetchLeaguesHandler)
+export const fetchLeagues = createServerFn({ method: "GET" }).handler(
+  fetchLeaguesHandler,
+);
 
-export const fetchCurrencyOverview = createServerFn({ method: 'GET' })
+export const fetchCurrencyOverview = createServerFn({ method: "GET" })
   .validator(currencySearchSchema)
-  .handler(fetchCurrencyOverviewHandler)
+  .handler(fetchCurrencyOverviewHandler);
 
 /**
  * Clears the internal API response cache. Intended for tests only.
  */
 export function clearCache(): void {
-  cache.clear()
+  cache.clear();
 }

@@ -1,22 +1,32 @@
-import { useState } from 'react'
-import { FaHistory } from 'react-icons/fa'
-import { GiBroadsword, GiFire, GiHarryPotterSkull, GiLightningTrio, GiSnowflake2, GiSpellBook } from 'react-icons/gi'
-import { Typography } from '#/components'
-import type { HistoricCalculation } from '#/types'
-import { createCards } from '#/utils/utils'
+import { useState } from "react";
+import { FaHistory } from "react-icons/fa";
+import {
+  GiBroadsword,
+  GiFire,
+  GiHarryPotterSkull,
+  GiLightningTrio,
+  GiSnowflake2,
+  GiSpellBook,
+} from "react-icons/gi";
+import { Typography } from "#/components";
+import type { HistoricCalculation } from "#/types";
+import { createCards } from "#/utils/utils";
 
-const iconMap: Record<string, React.ComponentType<{ color?: string; size?: number }>> = {
+const iconMap: Record<
+  string,
+  React.ComponentType<{ color?: string; size?: number }>
+> = {
   physicalDps: GiBroadsword,
   elementalDps: GiSpellBook,
   lightningDps: GiLightningTrio,
   fireDps: GiFire,
   coldDps: GiSnowflake2,
   chaosDps: GiHarryPotterSkull,
-}
+};
 
 const CalcHistory = ({ calcs }: { calcs: HistoricCalculation[] }) => {
-  const [show, setShow] = useState<boolean>(false)
-  const toggleShow = () => setShow((prev) => !prev)
+  const [show, setShow] = useState<boolean>(false);
+  const toggleShow = () => setShow((prev) => !prev);
 
   return (
     <>
@@ -34,25 +44,37 @@ const CalcHistory = ({ calcs }: { calcs: HistoricCalculation[] }) => {
           data-testid="calcHistory"
         >
           {calcs.map((calc) => {
-            const [itemName1, itemName2] = calc.itemName || ['Manual', 'Calculation']
-            const cards = createCards(calc)
+            const [itemName1, itemName2] = calc.itemName || [
+              "Manual",
+              "Calculation",
+            ];
+            const cards = createCards(calc);
 
             return (
-              <div className="flex flex-col gap-4 min-w-fit" key={calc.id} data-testid="calcHistory-item">
+              <div
+                className="flex flex-col gap-4 min-w-fit"
+                key={calc.id}
+                data-testid="calcHistory-item"
+              >
                 <div className="flex flex-wrap gap-8" key={calc.totalDps}>
                   <div>
                     <h3>{itemName1}</h3>
                     <h4>{itemName2}</h4>
                   </div>
 
-                  <div className="max-h-[34px] py-2 px-4 bg-primary-a50 rounded-lg" data-testid="calcHistory-totalDps">
-                    <p className="text-dark-a0 text-sm font-semibold">TOTAL DPS: {calc.totalDps.toFixed(2)}</p>
+                  <div
+                    className="max-h-[34px] py-2 px-4 bg-primary-a50 rounded-lg"
+                    data-testid="calcHistory-totalDps"
+                  >
+                    <p className="text-dark-a0 text-sm font-semibold">
+                      TOTAL DPS: {calc.totalDps.toFixed(2)}
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap gap-4">
                   {cards.map(({ testId, color, value }) => {
-                    const Icon = iconMap[testId]
+                    const Icon = iconMap[testId];
                     return (
                       <div
                         key={calc.id + testId}
@@ -60,19 +82,21 @@ const CalcHistory = ({ calcs }: { calcs: HistoricCalculation[] }) => {
                         className="flex items-center gap-2"
                       >
                         <Icon color={color} size={24} />
-                        <Typography variant="card">{value.toFixed(2)}</Typography>
+                        <Typography variant="card">
+                          {value.toFixed(2)}
+                        </Typography>
                       </div>
-                    )
+                    );
                   })}
                 </div>
                 <hr className="m-0" />
               </div>
-            )
+            );
           })}
         </div>
       )}
     </>
-  )
-}
+  );
+};
 
-export default CalcHistory
+export default CalcHistory;
