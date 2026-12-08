@@ -1,0 +1,14 @@
+{
+  "name": "@archipelago/e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./fixtures.ts",
+    "./lightpanda": "./lightpanda.ts"
+  },
+  "peerDependencies": {
+    "@lightpanda/browser": "^2.0.1",
+    "@playwright/test": "^1.65.2"
+  }
+}

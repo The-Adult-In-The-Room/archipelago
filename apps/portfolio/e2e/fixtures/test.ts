@@ -1,11 +1,12 @@
-import { CDPServer } from "@lightpanda/browser";
-import { test as base, chromium } from "@playwright/test";
+import { test as base } from "@archipelago/e2e";
 import { AboutPage } from "../pages/AboutPage";
 import { HomePage } from "../pages/HomePage";
 import { Navigation } from "../pages/Navigation";
 import { ProjectsPage } from "../pages/ProjectsPage";
 import { SeoPage } from "../pages/SeoPage";
 import { ThemeToggle } from "../pages/ThemeToggle";
+
+export * from "@archipelago/e2e";
 
 export const test = base.extend<{
   homePage: HomePage;
@@ -15,30 +16,6 @@ export const test = base.extend<{
   themeToggle: ThemeToggle;
   seoPage: SeoPage;
 }>({
-  browser: async (
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires object destructuring.
-    {},
-    use,
-  ) => {
-    // One Lightpanda CDP server per worker, on a free port. CDPServer.launch
-    // waits for readiness and close() stops the process.
-    const server = await CDPServer.launch();
-    try {
-      const browser = await chromium.connectOverCDP(server.wsEndpoint);
-      await use(browser);
-      await browser.close();
-    } finally {
-      await server.close();
-    }
-  },
-  context: async ({ context }, use) => {
-    // Exclude all e2e runs from Umami analytics.
-    // https://docs.umami.is/docs/exclude-my-own-visits
-    await context.addInitScript(() => {
-      localStorage.setItem("umami.disabled", "1");
-    });
-    await use(context);
-  },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
   },
@@ -58,5 +35,3 @@ export const test = base.extend<{
     await use(new SeoPage(page));
   },
 });
-
-export { expect } from "@playwright/test";

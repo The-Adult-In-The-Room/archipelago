@@ -66,6 +66,7 @@
     "tailwindcss": "^4.3.2"
   },
   "devDependencies": {
+    "@archipelago/e2e": "*",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/user-event": "^14.6.14"
   },

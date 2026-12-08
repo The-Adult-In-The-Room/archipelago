@@ -1,13 +1,12 @@
+import { test as base, createBrowserFixture } from "@archipelago/e2e";
 import AxeBuilder from "@axe-core/playwright";
-import { CDPServer } from "@lightpanda/browser";
-import { test as base, chromium } from "@playwright/test";
 import { FeedsPage } from "../pages/FeedsPage";
 import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { PostPage } from "../pages/PostPage";
 import { TagsPage } from "../pages/TagsPage";
 
-export * from "@playwright/test";
+export * from "@archipelago/e2e";
 
 export const test = base.extend<{
   feedsPage: FeedsPage;
@@ -17,36 +16,12 @@ export const test = base.extend<{
   postPage: PostPage;
   tagsPage: TagsPage;
 }>({
-  browser: async (
-    // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires object destructuring.
-    {},
-    use,
-  ) => {
-    // One Lightpanda CDP server per worker, on a free port. CDPServer.launch
-    // waits for readiness and close() stops the process.
-    //
-    // Axe accessibility scans return large result payloads via CDP; raise the
-    // default 1 MB websocket message limit so the browser connection stays open.
-    const CDP_MAX_MESSAGE_SIZE = 16 * 1024 * 1024;
-    const server = await CDPServer.launch({
-      args: ["--cdp-max-message-size", String(CDP_MAX_MESSAGE_SIZE)],
-    });
-    try {
-      const browser = await chromium.connectOverCDP(server.wsEndpoint);
-      await use(browser);
-      await browser.close();
-    } finally {
-      await server.close();
-    }
-  },
-  context: async ({ context }, use) => {
-    // Exclude all e2e runs from Umami analytics.
-    // https://docs.umami.is/docs/exclude-my-own-visits
-    await context.addInitScript(() => {
-      localStorage.setItem("umami.disabled", "1");
-    });
-    await use(context);
-  },
+  // Axe accessibility scans return large result payloads via CDP; raise the
+  // default 1 MB websocket message limit so the browser connection stays open.
+  browser: createBrowserFixture([
+    "--cdp-max-message-size",
+    String(16 * 1024 * 1024),
+  ]),
   feedsPage: async ({ request }, use) => {
     await use(new FeedsPage(request));
   },
