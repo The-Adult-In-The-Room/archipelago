@@ -12,86 +12,86 @@ import { toPath } from "../support/url";
  */
 
 test.describe("GIVEN the deployed RSS feed", () => {
-	test("WHEN requesting /rss.xml, THEN it carries exactly the posts the home page lists", async ({
-		feedsPage,
-		homePage,
-	}) => {
-		await homePage.goto();
-		const cards = await homePage.postCardSummaries();
-		const rss = await feedsPage.fetchRss();
+  test("WHEN requesting /rss.xml, THEN it carries exactly the posts the home page lists", async ({
+    feedsPage,
+    homePage,
+  }) => {
+    await homePage.goto();
+    const cards = await homePage.postCardSummaries();
+    const rss = await feedsPage.fetchRss();
 
-		expect(rss.status).toBe(200);
-		expect(rss.contentType).toBe("application/rss+xml; charset=utf-8");
-		expect(rss.channelTitle).toBe("It's Giving Winning");
+    expect(rss.status).toBe(200);
+    expect(rss.contentType).toBe("application/rss+xml; charset=utf-8");
+    expect(rss.channelTitle).toBe("It's Giving Winning");
 
-		await test.step("Then the item set matches the post cards", async () => {
-			expect(cards.length).toBeGreaterThan(0);
-			expect(rss.items.map((item) => item.title).sort()).toEqual(
-				cards.map((card) => card.title).sort(),
-			);
-		});
+    await test.step("Then the item set matches the post cards", async () => {
+      expect(cards.length).toBeGreaterThan(0);
+      expect(rss.items.map((item) => item.title).sort()).toEqual(
+        cards.map((card) => card.title).sort(),
+      );
+    });
 
-		await test.step("Then every item links to a post the home page lists", async () => {
-			expect(rss.items.map((item) => toPath(item.link)).sort()).toEqual(
-				cards.map((card) => toPath(card.href)).sort(),
-			);
-		});
-	});
+    await test.step("Then every item links to a post the home page lists", async () => {
+      expect(rss.items.map((item) => toPath(item.link)).sort()).toEqual(
+        cards.map((card) => toPath(card.href)).sort(),
+      );
+    });
+  });
 });
 
 test.describe("GIVEN the deployed XML sitemap", () => {
-	test("WHEN requesting /sitemap.xml, THEN it lists the home page, every post, and one URL per tag", async ({
-		feedsPage,
-		homePage,
-		tagsPage,
-	}) => {
-		await homePage.goto();
-		const cards = await homePage.postCardSummaries();
-		const cardTags = [...new Set(cards.flatMap((card) => card.tags))].sort();
+  test("WHEN requesting /sitemap.xml, THEN it lists the home page, every post, and one URL per tag", async ({
+    feedsPage,
+    homePage,
+    tagsPage,
+  }) => {
+    await homePage.goto();
+    const cards = await homePage.postCardSummaries();
+    const cardTags = [...new Set(cards.flatMap((card) => card.tags))].sort();
 
-		await tagsPage.goto();
-		const tagLinkLabels = await tagsPage.tagLinks.allTextContents();
-		const tagLinkTags = tagLinkLabels
-			.map((label) => label.replace(/\s*\d+\s*$/, "").trim())
-			.sort();
+    await tagsPage.goto();
+    const tagLinkLabels = await tagsPage.tagLinks.allTextContents();
+    const tagLinkTags = tagLinkLabels
+      .map((label) => label.replace(/\s*\d+\s*$/, "").trim())
+      .sort();
 
-		const sitemap = await feedsPage.fetchSitemap();
+    const sitemap = await feedsPage.fetchSitemap();
 
-		expect(sitemap.status).toBe(200);
-		expect(sitemap.contentType).toBe("application/xml; charset=utf-8");
-		expect(sitemap.raw).toContain(
-			'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-		);
+    expect(sitemap.status).toBe(200);
+    expect(sitemap.contentType).toBe("application/xml; charset=utf-8");
+    expect(sitemap.raw).toContain(
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    );
 
-		await test.step("Then the URL set matches what the site advertises", async () => {
-			const expected = [
-				"/",
-				"/tags",
-				...cards.map((card) => toPath(card.href)),
-				...cardTags.map((tag) => `/tags/${tag}`),
-			].sort();
+    await test.step("Then the URL set matches what the site advertises", async () => {
+      const expected = [
+        "/",
+        "/tags",
+        ...cards.map((card) => toPath(card.href)),
+        ...cardTags.map((tag) => `/tags/${tag}`),
+      ].sort();
 
-			expect(sitemap.locs.map(toPath).sort()).toEqual(expected);
-		});
+      expect(sitemap.locs.map(toPath).sort()).toEqual(expected);
+    });
 
-		await test.step("Then the tag index links match the card tags", async () => {
-			expect(tagLinkTags).toEqual(cardTags);
-		});
-	});
+    await test.step("Then the tag index links match the card tags", async () => {
+      expect(tagLinkTags).toEqual(cardTags);
+    });
+  });
 
-	test("WHEN every advertised URL is requested, THEN each one resolves", async ({
-		feedsPage,
-	}) => {
-		const sitemap = await feedsPage.fetchSitemap();
+  test("WHEN every advertised URL is requested, THEN each one resolves", async ({
+    feedsPage,
+  }) => {
+    const sitemap = await feedsPage.fetchSitemap();
 
-		expect(sitemap.status).toBe(200);
+    expect(sitemap.status).toBe(200);
 
-		for (const loc of sitemap.locs) {
-			const path = toPath(loc);
-			expect(
-				await feedsPage.statusFor(path),
-				`expected ${path} to resolve`,
-			).toBe(200);
-		}
-	});
+    for (const loc of sitemap.locs) {
+      const path = toPath(loc);
+      expect(
+        await feedsPage.statusFor(path),
+        `expected ${path} to resolve`,
+      ).toBe(200);
+    }
+  });
 });

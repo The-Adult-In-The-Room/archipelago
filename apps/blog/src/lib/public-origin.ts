@@ -16,18 +16,18 @@
  * @returns The public origin (e.g., "https://example.com")
  */
 export function getPublicOrigin(request: Request): string {
-	const url = new URL(request.url);
+  const url = new URL(request.url);
 
-	const protoHeader = request.headers.get("X-Forwarded-Proto");
-	const hostHeader = request.headers.get("X-Forwarded-Host");
+  const protoHeader = request.headers.get("X-Forwarded-Proto");
+  const hostHeader = request.headers.get("X-Forwarded-Host");
 
-	// Parse protocol: use header if present, else use URL protocol
-	const proto = protoHeader
-		? protoHeader.split(",")[0].trim().replace(/:$/, "")
-		: url.protocol.replace(/:$/, "");
+  // Parse protocol: use header if present, else use URL protocol
+  const proto = protoHeader
+    ? protoHeader.split(",")[0].trim().replace(/:$/, "")
+    : url.protocol.replace(/:$/, "");
 
-	// Parse host: use header if present, else use URL host
-	const host = hostHeader ? hostHeader.split(",")[0].trim() : url.host;
+  // Parse host: use header if present, else use URL host
+  const host = hostHeader ? hostHeader.split(",")[0].trim() : url.host;
 
-	return `${proto}://${host}`;
+  return `${proto}://${host}`;
 }

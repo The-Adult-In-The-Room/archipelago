@@ -8,6 +8,6 @@
  * application, so every cross-surface comparison is done on paths only.
  */
 export function toPath(url: string): string {
-	const parsed = new URL(url, "http://placeholder.invalid");
-	return `${parsed.pathname}${parsed.search}`;
+  const parsed = new URL(url, "http://placeholder.invalid");
+  return `${parsed.pathname}${parsed.search}`;
 }
