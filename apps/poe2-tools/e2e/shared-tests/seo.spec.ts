@@ -16,19 +16,19 @@ test.describe("GIVEN the user visits a page", () => {
       await expect(seoPage.faviconLink).toHaveAttribute("href", "/favicon.ico");
       await expect(seoPage.ogUrlMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/",
+        "https://poe2.rcox.dev/",
       );
       await expect(seoPage.ogImageMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/og-image.png",
+        "https://poe2.rcox.dev/og-image.png",
       );
       await expect(seoPage.twitterUrlMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/",
+        "https://poe2.rcox.dev/",
       );
       await expect(seoPage.twitterImageMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/og-image.png",
+        "https://poe2.rcox.dev/og-image.png",
       );
       const faviconResponse = await seoPage.fetchFavicon();
       await expect(faviconResponse).toBeOK();
@@ -52,19 +52,19 @@ test.describe("GIVEN the user visits a page", () => {
       await expect(seoPage.faviconLink).toHaveAttribute("href", "/favicon.ico");
       await expect(seoPage.ogUrlMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/currency",
+        "https://poe2.rcox.dev/currency",
       );
       await expect(seoPage.ogImageMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/currency-og-image.png",
+        "https://poe2.rcox.dev/currency-og-image.png",
       );
       await expect(seoPage.twitterUrlMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/currency",
+        "https://poe2.rcox.dev/currency",
       );
       await expect(seoPage.twitterImageMeta).toHaveAttribute(
         "content",
-        "https://poe2-tools.up.railway.app/currency-og-image.png",
+        "https://poe2.rcox.dev/currency-og-image.png",
       );
       const faviconResponse = await seoPage.fetchFavicon();
       await expect(faviconResponse).toBeOK();

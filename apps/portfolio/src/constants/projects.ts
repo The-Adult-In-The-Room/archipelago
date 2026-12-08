@@ -36,7 +36,7 @@ export const projects: Project[] = [
     category: "fullstack",
     status: "live",
     repoUrl: "https://github.com/The-Adult-In-The-Room/poe2-tools",
-    liveUrl: "https://poe2-tools.up.railway.app/",
+    liveUrl: "https://poe2.rcox.dev/",
     year: "2025",
   },
 ];

@@ -1,7 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const BASE_URL =
-  process.env.REGRESSION_BASE_URL ?? "https://poe2-tools.up.railway.app/";
+const BASE_URL = process.env.REGRESSION_BASE_URL ?? "https://poe2.rcox.dev/";
 
 export default defineConfig({
   fullyParallel: false,

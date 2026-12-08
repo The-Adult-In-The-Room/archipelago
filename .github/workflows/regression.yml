@@ -18,7 +18,7 @@ jobs:
           - app: poe2-tools
             url-var: REGRESSION_BASE_URL_POE2_TOOLS
             required: false
-            default-url: https://poe2-tools.up.railway.app/
+            default-url: https://poe2.rcox.dev/
           - app: portfolio
             url-var: REGRESSION_BASE_URL_PORTFOLIO
             required: true

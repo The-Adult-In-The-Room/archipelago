@@ -9,7 +9,7 @@ describe("GIVEN the SEO constants", () => {
 
   test("THEN absoluteUrl resolves a path against the site URL", () => {
     expect(absoluteUrl("/currency-og-image.png")).toBe(
-      "https://poe2-tools.up.railway.app/currency-og-image.png",
+      "https://poe2.rcox.dev/currency-og-image.png",
     );
   });
 });
