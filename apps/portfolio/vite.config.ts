@@ -7,20 +7,20 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-	resolve: { tsconfigPaths: true },
-	plugins: [
-		devtools(),
-		nitro({ compressPublicAssets: true }),
-		tailwindcss(),
-		tanstackStart({
-			prerender: {
-				enabled: true,
-				crawlLinks: true,
-			},
-		}),
-		viteReact(),
-		redact({
-			features: { activity: false, fragmentRefs: false, portal: false },
-		}),
-	],
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    devtools(),
+    nitro({ compressPublicAssets: true }),
+    tailwindcss(),
+    tanstackStart({
+      prerender: {
+        enabled: true,
+        crawlLinks: true,
+      },
+    }),
+    viteReact(),
+    redact({
+      features: { activity: false, fragmentRefs: false, portal: false },
+    }),
+  ],
 });

@@ -4,7 +4,7 @@
 export const SITE_NAME = "Raymond — Software Engineer";
 
 export const SITE_DESCRIPTION =
-	"Software engineer building fast, accessible, and polished web experiences.";
+  "Software engineer building fast, accessible, and polished web experiences.";
 
 export const SITE_URL = "https://rcox.dev";
 

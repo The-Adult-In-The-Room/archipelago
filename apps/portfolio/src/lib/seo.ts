@@ -7,5 +7,5 @@ import { SITE_URL } from "#/constants/site";
  * The root path maps to the bare site URL (no trailing slash).
  */
 export function buildCanonicalUrl(path: string): string {
-	return `${SITE_URL}${path === "/" ? "" : path}`;
+  return `${SITE_URL}${path === "/" ? "" : path}`;
 }
