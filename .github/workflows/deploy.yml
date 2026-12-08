@@ -338,7 +338,8 @@ jobs:
             DESCRIPTION="Smoke tests failed or were cancelled"
           fi
           for app in poe2-tools portfolio blog; do
-            DEPLOYMENT_ID="$(eval echo '\${DEPLOY_ID_'$(echo "$app" | tr - _)'}')"
+            VAR_NAME="DEPLOY_ID_$(echo "$app" | tr - _)"
+            DEPLOYMENT_ID="$(printenv "$VAR_NAME")"
             if [ -z "$DEPLOYMENT_ID" ]; then
               continue
             fi
