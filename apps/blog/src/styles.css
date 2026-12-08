@@ -1,0 +1,265 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/fraunces/wght.css";
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─── Base theme (autumn - warm oranges and deep browns) ─── */
+:root {
+	--text-primary: #221e22;
+	--text-secondary: #31263e;
+	--accent: #eca72c;
+	--accent-strong: #944a1f;
+	--surface: rgba(255, 255, 255, 0.92);
+	--surface-strong: rgba(255, 255, 255, 0.98);
+	--line: rgba(34, 30, 34, 0.12);
+	--chip-line: rgba(34, 30, 34, 0.14);
+	--chip-bg: rgba(255, 255, 255, 0.75);
+	--bg-base: #f5f0e6;
+	--header-bg: rgba(255, 255, 255, 0.86);
+	--link-decoration: rgba(148, 74, 31, 0.35);
+	--selection-bg: rgba(148, 74, 31, 0.20);
+	--shadow-accent: rgba(49, 38, 62, 0.08);
+}
+
+:root.dark,
+:root[data-theme="dark"] {
+	--text-primary: #f5f0e6;
+	--text-secondary: #d4c8a8;
+	--accent: #eca72c;
+	--accent-strong: #e8763a;
+	--surface: rgba(34, 30, 34, 0.92);
+	--surface-strong: rgba(49, 38, 62, 0.96);
+	--line: rgba(245, 240, 230, 0.12);
+	--chip-line: rgba(245, 240, 230, 0.14);
+	--chip-bg: rgba(34, 30, 34, 0.75);
+	--bg-base: #221e22;
+	--header-bg: rgba(34, 30, 34, 0.86);
+	--link-decoration: rgba(232, 118, 58, 0.40);
+	--selection-bg: rgba(232, 118, 58, 0.25);
+	--shadow-accent: rgba(232, 118, 58, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(.light):not([data-theme="light"]) {
+		--text-primary: #f5f0e6;
+		--text-secondary: #d4c8a8;
+		--accent: #eca72c;
+		--accent-strong: #e8763a;
+		--surface: rgba(34, 30, 34, 0.92);
+		--surface-strong: rgba(49, 38, 62, 0.96);
+		--line: rgba(245, 240, 230, 0.12);
+		--chip-line: rgba(245, 240, 230, 0.14);
+		--chip-bg: rgba(34, 30, 34, 0.75);
+		--bg-base: #221e22;
+		--header-bg: rgba(34, 30, 34, 0.86);
+		--link-decoration: rgba(232, 118, 58, 0.40);
+		--selection-bg: rgba(232, 118, 58, 0.25);
+		--shadow-accent: rgba(232, 118, 58, 0.12);
+	}
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+	color: var(--accent-strong);
+	text-decoration-color: var(--link-decoration);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--text-primary);
+}
+
+code {
+  font-size: 0.9em;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.page-wrap {
+  width: min(720px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.display-title {
+  font-family: "Fraunces Variable", Georgia, serif;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+  transition: transform 170ms ease;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--text-primary);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.prose {
+  color: var(--text-primary);
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--text-primary);
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.prose h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.75rem;
+}
+
+.prose h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.35rem;
+}
+
+.prose p {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  line-height: 1.75;
+}
+
+.prose a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+.prose a:hover {
+  color: var(--text-primary);
+}
+
+.prose ul,
+.prose ol {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  padding-left: 1.25rem;
+}
+
+.prose li {
+  margin-bottom: 0.4rem;
+  line-height: 1.7;
+}
+
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.prose blockquote p {
+  margin: 0;
+}
+
+.prose pre {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2rem 0;
+}
+
+.dark .prose {
+  --tw-prose-body: var(--text-secondary);
+  --tw-prose-headings: var(--text-primary);
+  --tw-prose-links: var(--accent-strong);
+  --tw-prose-bold: var(--text-primary);
+  --tw-prose-counters: var(--text-secondary);
+  --tw-prose-bullets: var(--text-secondary);
+  --tw-prose-quotes: var(--text-secondary);
+}
+
+.rise-in {
+  animation: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
