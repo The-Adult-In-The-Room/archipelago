@@ -1,10 +1,11 @@
 # Deploy all configured apps to Railway, then smoke test each deployment.
 #
-# An app deploys only when its repository variables are set:
-#   <APP>_RAILWAY_PROJECT, <APP>_RAILWAY_SERVICE  (vars)
-#   RAILWAY_TOKEN_<APP>                            (secrets)
+# All apps live in one Railway project (archipelago, see .railway/railway.ts),
+# deployed by repository variables + a single project token:
+#   <APP>_RAILWAY_SERVICE  (vars)   e.g. POE2_TOOLS_RAILWAY_SERVICE
+#   RAILWAY_TOKEN          (secret)  archipelago project token
 # Apps without configured vars are skipped, so this workflow is inert until
-# the Railway cutover (phase 4) lands the configuration.
+# the service variables land.
 
 name: Deploy
 
@@ -33,10 +34,9 @@ jobs:
           - app: blog
             prefix: BLOG
     env:
-      RAILWAY_PROJECT: ${{ vars[format('{0}_RAILWAY_PROJECT', matrix.prefix)] }}
       RAILWAY_SERVICE: ${{ vars[format('{0}_RAILWAY_SERVICE', matrix.prefix)] }}
       RAILWAY_ENVIRONMENT: production
-      RAILWAY_TOKEN: ${{ secrets[format('RAILWAY_TOKEN_{0}', matrix.prefix)] }}
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
       GH_TOKEN: ${{ github.token }}
     outputs:
       id-poe2-tools: ${{ steps.create.outputs.poe2-tools-id }}
@@ -54,9 +54,9 @@ jobs:
       - name: Check Railway config
         id: config
         run: |
-          if [ -z "$RAILWAY_PROJECT" ] || [ -z "$RAILWAY_SERVICE" ]; then
+          if [ -z "$RAILWAY_SERVICE" ]; then
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping ${{ matrix.app }}: set ${{ matrix.prefix }}_RAILWAY_PROJECT and ${{ matrix.prefix }}_RAILWAY_SERVICE repository variables."
+            echo "Skipping ${{ matrix.app }}: set ${{ matrix.prefix }}_RAILWAY_SERVICE repository variable."
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
@@ -102,7 +102,6 @@ jobs:
         if: steps.config.outputs.configured == 'true'
         run: |
           PREVIOUS=$(railway deployment list --json \
-            --project "$RAILWAY_PROJECT" \
             --service "$RAILWAY_SERVICE" \
             --environment "$RAILWAY_ENVIRONMENT" \
             --limit 50 | jq -r '[.[]? | select(.status == "SUCCESS")] | first')
@@ -124,7 +123,6 @@ jobs:
           set -o pipefail
           MESSAGE=$(printf '%s' "$COMMIT_MESSAGE" | tr '\n' ' ' | sed -E 's/ +/ /g' | cut -c1-200)
           railway up --detach --json \
-            --project "$RAILWAY_PROJECT" \
             --service "$RAILWAY_SERVICE" \
             --environment "$RAILWAY_ENVIRONMENT" \
             --message "$MESSAGE" 2>&1 | tee /tmp/railway-up.log
@@ -145,7 +143,6 @@ jobs:
           END_TIME=$(($(date +%s) + 10 * 60))
           while [ "$(date +%s)" -lt "$END_TIME" ]; do
             STATUS=$(railway deployment list --json \
-              --project "$RAILWAY_PROJECT" \
               --service "$RAILWAY_SERVICE" \
               --environment "$RAILWAY_ENVIRONMENT" \
               --limit 100 \
@@ -171,7 +168,6 @@ jobs:
         if: steps.config.outputs.configured == 'true'
         run: |
           DISCOVERED=$(railway domain --json \
-            --project "$RAILWAY_PROJECT" \
             --service "$RAILWAY_SERVICE" \
             --environment "$RAILWAY_ENVIRONMENT" 2>/dev/null \
             | jq -r '
@@ -240,10 +236,9 @@ jobs:
           - app: blog
             prefix: BLOG
     env:
-      RAILWAY_PROJECT: ${{ vars[format('{0}_RAILWAY_PROJECT', matrix.prefix)] }}
       RAILWAY_SERVICE: ${{ vars[format('{0}_RAILWAY_SERVICE', matrix.prefix)] }}
       RAILWAY_ENVIRONMENT: production
-      RAILWAY_TOKEN: ${{ secrets[format('RAILWAY_TOKEN_{0}', matrix.prefix)] }}
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
       PREVIOUS_COMMIT_HASH: ${{ needs.deploy.outputs[format('prev-{0}', matrix.app)] }}
     steps:
       - name: Decide rollback
@@ -279,7 +274,6 @@ jobs:
           MESSAGE=$(git log -1 --pretty=%B 2>/dev/null | tr '\n' ' ' | sed -E 's/ +/ /g' | cut -c1-200)
           [ -z "$MESSAGE" ] && MESSAGE="Rollback to $PREVIOUS_COMMIT_HASH"
           railway up --detach --json \
-            --project "$RAILWAY_PROJECT" \
             --service "$RAILWAY_SERVICE" \
             --environment "$RAILWAY_ENVIRONMENT" \
             --message "$MESSAGE" 2>&1 | tee /tmp/railway-rollback.log
@@ -298,7 +292,6 @@ jobs:
           END_TIME=$(($(date +%s) + 10 * 60))
           while [ "$(date +%s)" -lt "$END_TIME" ]; do
             STATUS=$(railway deployment list --json \
-              --project "$RAILWAY_PROJECT" \
               --service "$RAILWAY_SERVICE" \
               --environment "$RAILWAY_ENVIRONMENT" \
               --limit 100 \
