@@ -157,7 +157,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           defer
-          src="https://umami-production-46f9.up.railway.app/script.js"
+          src="https://umami-production-167f5457.up.railway.app/script.js"
           data-website-id="794b9d84-db40-4f55-ae64-231fdc1d4a59"
         />
         <HeadContent />
