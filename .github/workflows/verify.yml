@@ -1,0 +1,72 @@
+name: Verify
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: lint-and-test (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [poe2-tools, portfolio, blog]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+      - run: npm run verify -w "apps/${{ matrix.app }}"
+
+  acceptance:
+    name: acceptance (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [poe2-tools, portfolio, blog]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/playwright-test
+        with:
+          app: ${{ matrix.app }}
+          command: test:e2e:acceptance
+
+  lighthouse:
+    name: lighthouse (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [portfolio, blog]
+    env:
+      LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+    steps:
+      - name: Require Lighthouse token
+        if: env.LHCI_GITHUB_APP_TOKEN == ''
+        run: |
+          echo "secrets.LHCI_GITHUB_APP_TOKEN must be set (Lighthouse CI GitHub App token)."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup-node
+      - name: Build
+        run: npm run build -w "apps/${{ matrix.app }}"
+      - name: Run Lighthouse CI
+        working-directory: apps/${{ matrix.app }}
+        run: npx lhci autorun
+
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    needs: [lint-and-test, acceptance, lighthouse]
+    if: always()
+    steps:
+      - name: Require all verify jobs to pass
+        if: ${{ needs.lint-and-test.result != 'success' || needs.acceptance.result != 'success' || needs.lighthouse.result != 'success' }}
+        run: |
+          echo "lint-and-test result: ${{ needs.lint-and-test.result }}"
+          echo "acceptance result: ${{ needs.acceptance.result }}"
+          echo "lighthouse result: ${{ needs.lighthouse.result }}"
+          exit 1
+      - run: echo "Verify workflow passed."

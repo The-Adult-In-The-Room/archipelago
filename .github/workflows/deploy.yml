@@ -1,0 +1,353 @@
+# Deploy all configured apps to Railway, then smoke test each deployment.
+#
+# An app deploys only when its repository variables are set:
+#   <APP>_RAILWAY_PROJECT, <APP>_RAILWAY_SERVICE  (vars)
+#   RAILWAY_TOKEN_<APP>                            (secrets)
+# Apps without configured vars are skipped, so this workflow is inert until
+# the Railway cutover (phase 4) lands the configuration.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  deployments: write
+  actions: write
+
+jobs:
+  deploy:
+    name: deploy (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: poe2-tools
+            prefix: POE2_TOOLS
+          - app: portfolio
+            prefix: PORTFOLIO
+          - app: blog
+            prefix: BLOG
+    env:
+      RAILWAY_PROJECT: ${{ vars[format('{0}_RAILWAY_PROJECT', matrix.prefix)] }}
+      RAILWAY_SERVICE: ${{ vars[format('{0}_RAILWAY_SERVICE', matrix.prefix)] }}
+      RAILWAY_ENVIRONMENT: production
+      RAILWAY_TOKEN: ${{ secrets[format('RAILWAY_TOKEN_{0}', matrix.prefix)] }}
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      id-poe2-tools: ${{ steps.create.outputs.poe2-tools-id }}
+      id-portfolio: ${{ steps.create.outputs.portfolio-id }}
+      id-blog: ${{ steps.create.outputs.blog-id }}
+      url-poe2-tools: ${{ steps.url.outputs.poe2-tools-url }}
+      url-portfolio: ${{ steps.url.outputs.portfolio-url }}
+      url-blog: ${{ steps.url.outputs.blog-url }}
+      prev-poe2-tools: ${{ steps.previous.outputs.poe2-tools-prev }}
+      prev-portfolio: ${{ steps.previous.outputs.portfolio-prev }}
+      prev-blog: ${{ steps.previous.outputs.blog-prev }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check Railway config
+        id: config
+        run: |
+          if [ -z "$RAILWAY_PROJECT" ] || [ -z "$RAILWAY_SERVICE" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping ${{ matrix.app }}: set ${{ matrix.prefix }}_RAILWAY_PROJECT and ${{ matrix.prefix }}_RAILWAY_SERVICE repository variables."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: ./.github/actions/setup-node
+        if: steps.config.outputs.configured == 'true'
+
+      - name: Install Railway CLI
+        if: steps.config.outputs.configured == 'true'
+        run: npm install -g @railway/cli
+        shell: bash
+
+      - name: Create GitHub deployment
+        id: create
+        if: steps.config.outputs.configured == 'true'
+        env:
+          REF: ${{ github.sha }}
+          DESCRIPTION: ${{ github.event.head_commit.message || github.sha }}
+        run: |
+          set -euo pipefail
+          MESSAGE=$(printf '%s' "$DESCRIPTION" | tr '\n' ' ' | sed -E 's/ +/ /g' | cut -c1-140)
+          JSON=$(jq -n \
+            --arg ref "$REF" \
+            --arg environment "$RAILWAY_ENVIRONMENT" \
+            --arg description "$MESSAGE" \
+            '{"ref": $ref, "auto_merge": false, "required_contexts": [], "environment": $environment, "description": $description, "payload": {"workflow": "deploy", "app": "${{ matrix.app }}"}}')
+          RESPONSE=$(gh api -X POST "repos/$GITHUB_REPOSITORY/deployments" --input - <<< "$JSON")
+          DEPLOYMENT_ID=$(jq -r '.id' <<< "$RESPONSE")
+          gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$DEPLOYMENT_ID/statuses" \
+            --input - <<< '{"state": "queued", "description": "Waiting to deploy to Railway"}'
+          echo "${{ matrix.app }}-id=$DEPLOYMENT_ID" >> "$GITHUB_OUTPUT"
+          echo "Created GitHub deployment $DEPLOYMENT_ID for ${{ matrix.app }}"
+
+      - name: Mark deployment in progress
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          DEPLOYMENT_ID="${{ steps.create.outputs[format('{0}-id', matrix.app)] }}"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$DEPLOYMENT_ID/statuses" \
+            --input - <<< '{"state": "in_progress", "description": "Deploying to Railway"}'
+
+      - name: Capture previous successful deployment
+        id: previous
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          PREVIOUS=$(railway deployment list --json \
+            --project "$RAILWAY_PROJECT" \
+            --service "$RAILWAY_SERVICE" \
+            --environment "$RAILWAY_ENVIRONMENT" \
+            --limit 50 | jq -r '[.[]? | select(.status == "SUCCESS")] | first')
+          PREVIOUS_COMMIT=$(echo "$PREVIOUS" | jq -r '.meta.commitHash // empty')
+          echo "${{ matrix.app }}-prev=${PREVIOUS_COMMIT}" >> "$GITHUB_OUTPUT"
+          if [ -n "$PREVIOUS_COMMIT" ]; then
+            echo "Previous successful ${{ matrix.app }} commit: $PREVIOUS_COMMIT"
+          else
+            echo "No previous successful ${{ matrix.app }} deployment. Rollback will not be possible."
+          fi
+        shell: bash
+
+      - name: Deploy to Railway
+        id: deploy
+        if: steps.config.outputs.configured == 'true'
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message || github.sha }}
+        run: |
+          set -o pipefail
+          MESSAGE=$(printf '%s' "$COMMIT_MESSAGE" | tr '\n' ' ' | sed -E 's/ +/ /g' | cut -c1-200)
+          railway up --detach --json \
+            --project "$RAILWAY_PROJECT" \
+            --service "$RAILWAY_SERVICE" \
+            --environment "$RAILWAY_ENVIRONMENT" \
+            --message "$MESSAGE" 2>&1 | tee /tmp/railway-up.log
+          DEPLOYMENT_ID=$(grep -E '^\s*\{.*\}\s*$' /tmp/railway-up.log | tail -n 1 | jq -r '.deploymentId // .id // empty')
+          if [ -z "$DEPLOYMENT_ID" ]; then
+            echo "Could not determine deployment ID from railway up output."
+            cat /tmp/railway-up.log
+            exit 1
+          fi
+          echo "deployment-id=$DEPLOYMENT_ID" >> "$GITHUB_OUTPUT"
+          echo "Deployment: $DEPLOYMENT_ID"
+
+      - name: Wait for deployment success
+        if: steps.config.outputs.configured == 'true'
+        env:
+          DEPLOYMENT_ID: ${{ steps.deploy.outputs.deployment-id }}
+        run: |
+          END_TIME=$(($(date +%s) + 10 * 60))
+          while [ "$(date +%s)" -lt "$END_TIME" ]; do
+            STATUS=$(railway deployment list --json \
+              --project "$RAILWAY_PROJECT" \
+              --service "$RAILWAY_SERVICE" \
+              --environment "$RAILWAY_ENVIRONMENT" \
+              --limit 100 \
+              | jq -r --arg id "$DEPLOYMENT_ID" '.[]? | select(.id == $id) | .status // empty')
+            echo "Deployment $DEPLOYMENT_ID status: ${STATUS:-unknown}"
+            case "$STATUS" in
+              SUCCESS)
+                echo "Deployment completed."
+                exit 0
+                ;;
+              FAILED|CRASHED)
+                echo "Deployment failed with status $STATUS."
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
+          echo "Deployment did not reach SUCCESS within 10 minutes."
+          exit 1
+
+      - name: Discover smoke target URL
+        id: url
+        if: steps.config.outputs.configured == 'true'
+        run: |
+          DISCOVERED=$(railway domain --json \
+            --project "$RAILWAY_PROJECT" \
+            --service "$RAILWAY_SERVICE" \
+            --environment "$RAILWAY_ENVIRONMENT" 2>/dev/null \
+            | jq -r '
+              .domains? as $domains |
+              if ($domains | type) == "array" then ($domains[0]? // empty)
+              elif type == "array" then (.[0]? // empty)
+              elif type == "object" then (.domain? // .url? // empty)
+              elif type == "string" then .
+              else empty
+              end
+            ')
+          echo "${{ matrix.app }}-url=${DISCOVERED}" >> "$GITHUB_OUTPUT"
+          if [ -z "$DISCOVERED" ]; then
+            echo "Could not discover URL from Railway for ${{ matrix.app }}."
+            exit 1
+          fi
+          echo "Discovered URL: $DISCOVERED"
+        shell: bash
+
+  smoke:
+    name: smoke (${{ matrix.app }})
+    needs: deploy
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [poe2-tools, portfolio, blog]
+    env:
+      SMOKE_BASE_URL: ${{ needs.deploy.outputs[format('url-{0}', matrix.app)] }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Skip unconfigured apps
+        if: env.SMOKE_BASE_URL == ''
+        run: echo "${{ matrix.app }} has no Railway config; skipping smoke."
+
+      - uses: ./.github/actions/playwright-test
+        id: playwright
+        if: env.SMOKE_BASE_URL != ''
+        with:
+          app: ${{ matrix.app }}
+          command: test:e2e:smoke
+
+      - name: Report smoke outcome
+        id: outcome
+        if: always()
+        run: echo "${{ matrix.app }}=${{ steps.playwright.outcome }}" >> "$GITHUB_OUTPUT"
+
+    outputs:
+      result-poe2-tools: ${{ steps.outcome.outputs.poe2-tools }}
+      result-portfolio: ${{ steps.outcome.outputs.portfolio }}
+      result-blog: ${{ steps.outcome.outputs.blog }}
+
+  rollback:
+    name: rollback (${{ matrix.app }})
+    needs: [deploy, smoke]
+    if: failure()
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - app: poe2-tools
+            prefix: POE2_TOOLS
+          - app: portfolio
+            prefix: PORTFOLIO
+          - app: blog
+            prefix: BLOG
+    env:
+      RAILWAY_PROJECT: ${{ vars[format('{0}_RAILWAY_PROJECT', matrix.prefix)] }}
+      RAILWAY_SERVICE: ${{ vars[format('{0}_RAILWAY_SERVICE', matrix.prefix)] }}
+      RAILWAY_ENVIRONMENT: production
+      RAILWAY_TOKEN: ${{ secrets[format('RAILWAY_TOKEN_{0}', matrix.prefix)] }}
+      PREVIOUS_COMMIT_HASH: ${{ needs.deploy.outputs[format('prev-{0}', matrix.app)] }}
+    steps:
+      - name: Decide rollback
+        id: guard
+        env:
+          SMOKE_RESULT: ${{ needs.smoke.outputs[format('result-{0}', matrix.app)] }}
+        run: |
+          if [ "$SMOKE_RESULT" != "failure" ] || [ -z "$PREVIOUS_COMMIT_HASH" ]; then
+            echo "rollback=false" >> "$GITHUB_OUTPUT"
+            echo "No rollback for ${{ matrix.app }} (smoke: ${SMOKE_RESULT:-unknown}, previous: ${PREVIOUS_COMMIT_HASH:-none})."
+          else
+            echo "rollback=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.rollback == 'true'
+        with:
+          ref: ${{ needs.deploy.outputs[format('prev-{0}', matrix.app)] }}
+
+      - uses: ./.github/actions/setup-node
+        if: steps.guard.outputs.rollback == 'true'
+
+      - name: Install Railway CLI
+        if: steps.guard.outputs.rollback == 'true'
+        run: npm install -g @railway/cli
+        shell: bash
+
+      - name: Redeploy previous successful commit
+        if: steps.guard.outputs.rollback == 'true'
+        run: |
+          echo "Smoke failed. Redeploying previous ${{ matrix.app }} commit $PREVIOUS_COMMIT_HASH."
+          set -o pipefail
+          MESSAGE=$(git log -1 --pretty=%B 2>/dev/null | tr '\n' ' ' | sed -E 's/ +/ /g' | cut -c1-200)
+          [ -z "$MESSAGE" ] && MESSAGE="Rollback to $PREVIOUS_COMMIT_HASH"
+          railway up --detach --json \
+            --project "$RAILWAY_PROJECT" \
+            --service "$RAILWAY_SERVICE" \
+            --environment "$RAILWAY_ENVIRONMENT" \
+            --message "$MESSAGE" 2>&1 | tee /tmp/railway-rollback.log
+          ROLLBACK_ID=$(grep -E '^\s*\{.*\}\s*$' /tmp/railway-rollback.log | tail -n 1 | jq -r '.deploymentId // .id // empty')
+          if [ -z "$ROLLBACK_ID" ]; then
+            echo "Could not determine rollback deployment ID."
+            cat /tmp/railway-rollback.log
+            exit 1
+          fi
+          echo "Rollback deployment: $ROLLBACK_ID"
+
+      - name: Wait for rollback success
+        if: steps.guard.outputs.rollback == 'true'
+        run: |
+          ROLLBACK_ID=$(grep -E '^\s*\{.*\}\s*$' /tmp/railway-rollback.log | tail -n 1 | jq -r '.deploymentId // .id // empty')
+          END_TIME=$(($(date +%s) + 10 * 60))
+          while [ "$(date +%s)" -lt "$END_TIME" ]; do
+            STATUS=$(railway deployment list --json \
+              --project "$RAILWAY_PROJECT" \
+              --service "$RAILWAY_SERVICE" \
+              --environment "$RAILWAY_ENVIRONMENT" \
+              --limit 100 \
+              | jq -r --arg id "$ROLLBACK_ID" '.[]? | select(.id == $id) | .status // empty')
+            echo "Rollback $ROLLBACK_ID status: ${STATUS:-unknown}"
+            case "$STATUS" in
+              SUCCESS)
+                echo "Rollback completed."
+                exit 0
+                ;;
+              FAILED|CRASHED)
+                echo "Rollback failed with status $STATUS."
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
+          echo "Rollback did not reach SUCCESS within 10 minutes."
+          exit 1
+
+  finalize:
+    name: finalize
+    needs: [deploy, smoke]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Report deployment status
+        run: |
+          set -euo pipefail
+          SMOKE_RESULT="${{ needs.smoke.result }}"
+          STATE="success"
+          DESCRIPTION="Smoke tests passed"
+          if [ "$SMOKE_RESULT" != "success" ]; then
+            STATE="failure"
+            DESCRIPTION="Smoke tests failed or were cancelled"
+          fi
+          for app in poe2-tools portfolio blog; do
+            DEPLOYMENT_ID="$(eval echo '\${DEPLOY_ID_'$(echo "$app" | tr - _)'}')"
+            if [ -z "$DEPLOYMENT_ID" ]; then
+              continue
+            fi
+            jq -n --arg state "$STATE" --arg description "$app: $DESCRIPTION" \
+              '{state: $state, description: $description}' | \
+              gh api -X POST "repos/$GITHUB_REPOSITORY/deployments/$DEPLOYMENT_ID/statuses" --input -
+            echo "Marked deployment $DEPLOYMENT_ID ($app) as $STATE"
+          done
+        env:
+          DEPLOY_ID_poe2_tools: ${{ needs.deploy.outputs.id-poe2-tools }}
+          DEPLOY_ID_portfolio: ${{ needs.deploy.outputs.id-portfolio }}
+          DEPLOY_ID_blog: ${{ needs.deploy.outputs.id-blog }}

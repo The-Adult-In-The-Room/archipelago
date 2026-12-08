@@ -1,0 +1,46 @@
+name: Playwright Test
+description: Run an app's Playwright e2e suite in the npm workspace.
+inputs:
+  app:
+    description: Workspace app name (poe2-tools, portfolio, blog).
+    required: true
+  command:
+    description: The npm script to run (e.g. test:e2e:acceptance).
+    required: true
+  artifact-retention-days:
+    description: Number of days to keep failure artifacts.
+    required: false
+    default: "7"
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/setup-node
+
+    - name: Run e2e tests
+      run: npm run "$COMMAND" -w "apps/$APP"
+      shell: bash
+      env:
+        COMMAND: ${{ inputs.command }}
+        APP: ${{ inputs.app }}
+
+    # Artifact names must be filesystem-agnostic: upload-artifact rejects
+    # " : < > | * ? \r \n \ / because downloads land on NTFS volumes. npm
+    # script names are colon-delimited by convention, so sanitize.
+    - name: Build artifact name
+      id: artifact
+      if: failure()
+      run: echo "name=playwright-report-${APP}-${COMMAND//[^A-Za-z0-9._-]/-}" >> "$GITHUB_OUTPUT"
+      shell: bash
+      env:
+        COMMAND: ${{ inputs.command }}
+        APP: ${{ inputs.app }}
+
+    - uses: actions/upload-artifact@v7
+      if: failure()
+      with:
+        name: ${{ steps.artifact.outputs.name }}
+        path: |
+          apps/${{ inputs.app }}/playwright-report/
+          apps/${{ inputs.app }}/test-results/
+        retention-days: ${{ fromJson(inputs.artifact-retention-days) }}
+        if-no-files-found: ignore
