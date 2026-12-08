@@ -1,0 +1,93 @@
+{
+  "name": "poe2-tools",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Set of tools for the Path of Exile 2 video game",
+  "engines": {
+    "node": ">=24"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "vite dev --port 3000",
+    "generate-routes": "tsr generate",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node .output/server/index.mjs",
+    "test": "vitest --coverage",
+    "test:ci": "vitest run",
+    "test:e2e:smoke": "playwright test --config=e2e/playwright.smoke.config.ts",
+    "test:e2e:acceptance": "npm run build && playwright test --config=e2e/playwright.acceptance.config.ts",
+    "test:e2e:acceptance:gui": "npm run build && playwright test --config=e2e/playwright.acceptance.config.ts --ui",
+    "test:e2e:regression": "playwright test --config=e2e/playwright.regression.config.ts",
+    "lint": "biome ci",
+    "fix": "biome check --write",
+    "prepare": "simple-git-hooks",
+    "ts:check": "tsc",
+    "verify": "tsc && biome ci && npm run test:ci"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/The-Adult-In-The-Room/poe2-tools.git"
+  },
+  "keywords": [
+    "React",
+    "Path of Exile 2",
+    "Video Games",
+    "ARPG"
+  ],
+  "author": "Raymond Cox",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/The-Adult-In-The-Room/poe2-tools/issues"
+  },
+  "homepage": "https://github.com/The-Adult-In-The-Room/poe2-tools#readme",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-devtools": "^0.10.15",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-router-devtools": "^1.167.4",
+    "@tanstack/react-router-ssr-query": "^1.167.3",
+    "@tanstack/react-start": "^1.170.0",
+    "@tanstack/redact": "^0.3.1",
+    "@tanstack/router-plugin": "^1.168.27",
+    "nitro": "npm:nitro-nightly@latest",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "tailwindcss": "^4.3.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@lightpanda/browser": "^2.0.0",
+    "@playwright/test": "^1.65.2",
+    "@tanstack/devtools-vite": "^0.8.7",
+    "@tanstack/router-cli": "^1.168.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "lint-staged": "^17.6.3",
+    "simple-git-hooks": "^2.14.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*": "biome check --write --no-errors-on-unmatched"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "npx lint-staged"
+  },
+  "allowScripts": {
+    "simple-git-hooks@2.14.0": true
+  }
+}

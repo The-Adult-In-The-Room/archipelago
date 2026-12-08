@@ -1,0 +1,9 @@
+dist
+.output
+node_modules
+coverage
+.env
+.env.development
+test-results
+playwright-report
+playwright/.cache
