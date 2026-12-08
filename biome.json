@@ -9,24 +9,27 @@
     "ignoreUnknown": false,
     "includes": [
       "**/src/**/*",
+      "**/e2e/**/*",
+      "**/packages/**/*.ts",
       "**/.vscode/**/*",
       "**/index.html",
       "**/vite.config.ts",
       "**/vitest.config.ts",
-      "**/playwright.config.ts",
-      "**/e2e/**/*",
-      "!**/.output",
+      "**/playwright*.config.ts",
+      "!**/src/routeTree.gen.ts",
+      "!**/src/styles.css",
+      "!**/e2e/fixtures/content",
       "!**/coverage",
+      "!**/.output",
       "!**/dist",
       "!**/node_modules",
-      "!**/src/routeTree.gen.ts"
+      "!**/playwright-report"
     ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
-    "indentWidth": 2,
-    "lineWidth": 120
+    "indentWidth": 2
   },
   "assist": {
     "actions": {
@@ -38,18 +41,27 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
-    }
-  },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "semicolons": "asNeeded"
+      "recommended": true
     }
   },
   "css": {
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "apps/blog/src/routes/__root.tsx",
+        "apps/blog/src/routes/posts.$slug.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    }
+  ]
 }
