@@ -91,7 +91,7 @@ export default defineRailway(() => {
     },
     start: "npm run start -w apps/poe2-tools",
     replicas: { [region]: 1 },
-    deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 3000000000 } }, sleepApplication: true },
+    deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 2000000000 } }, sleepApplication: true },
   });
 
   const portfolio = service("portfolio", {
