@@ -289,6 +289,16 @@ describe("<DpsCalc />", () => {
       });
     });
 
+    describe("GIVEN the form is empty WHEN the Clear Form button is clicked", () => {
+      test("THEN no history item is created", async () => {
+        const { user } = setup(<DpsCalc />);
+
+        await user.click(screen.getByText("Clear Form"));
+
+        expect(screen.queryByTestId("historyFab")).toBeNull();
+      });
+    });
+
     describe("GIVEN the form is cleared WHEN the history fab is clicked", () => {
       beforeEach(async () => {
         const { user } = setup(<DpsCalc />);

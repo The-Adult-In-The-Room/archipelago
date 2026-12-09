@@ -43,10 +43,10 @@ const DpsCalc = (): React.JSX.Element => {
 
   const hasCalculations = calculations.totalDps > 0;
 
+  // Both call sites disable their buttons when !hasCalculations, so the
+  // guard that used to live here was unreachable — and the 100% coverage
+  // gate said so. Removed instead of ignored.
   const onReset = (): void => {
-    if (!hasCalculations) {
-      return;
-    }
     setCalculations(dpsCalcInitialCalculations);
     setTextAreaValue("");
     setFormValues(dpsCalcInitialFormValues);

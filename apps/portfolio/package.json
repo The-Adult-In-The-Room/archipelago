@@ -17,10 +17,10 @@
     "preview": "vite preview",
     "start": "node .output/server/index.mjs",
     "test": "vitest --coverage",
-    "test:ci": "vitest run",
+    "test:ci": "vitest run --coverage",
     "test:e2e:smoke": "playwright test --config=e2e/playwright.smoke.config.ts",
-    "test:e2e:acceptance": "npm run build && playwright test --config=e2e/playwright.config.ts --project=acceptance",
-    "test:e2e:acceptance:gui": "npm run build && playwright test --config=e2e/playwright.config.ts --project=acceptance --ui",
+    "test:e2e:acceptance": "npm run build && playwright test --config=e2e/playwright.acceptance.config.ts",
+    "test:e2e:acceptance:gui": "npm run build && playwright test --config=e2e/playwright.acceptance.config.ts --ui",
     "test:e2e:regression": "playwright test --config=e2e/playwright.regression.config.ts",
     "lighthouse": "npm run build && lhci autorun --config=lighthouserc.yml",
     "lint": "biome ci",
@@ -30,7 +30,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/The-Adult-In-The-Room/portfolio.git"
+    "url": "git+https://github.com/The-Adult-In-The-Room/archipelago.git",
+    "directory": "apps/portfolio"
   },
   "keywords": [
     "React",
@@ -41,9 +42,9 @@
   "author": "Raymond Cox",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/The-Adult-In-The-Room/portfolio/issues"
+    "url": "https://github.com/The-Adult-In-The-Room/archipelago/issues"
   },
-  "homepage": "https://github.com/The-Adult-In-The-Room/portfolio#readme",
+  "homepage": "https://rcox.dev",
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
