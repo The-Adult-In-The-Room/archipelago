@@ -12,6 +12,10 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Also fired by dependabot-auto-merge.yml: merges performed with
+  # GITHUB_TOKEN suppress their own push event (GitHub anti-recursion
+  # rule), so workflow_dispatch is the only way to deploy those commits.
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -64,3 +64,27 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ steps.pr.outputs.url }}
         run: gh pr merge --auto --squash "$PR_URL"
+
+      # A merge performed via GITHUB_TOKEN suppresses its own push event
+      # (GitHub anti-recursion rule), so deploy.yml's on:push never fires
+      # for these commits. workflow_dispatch is the documented exception —
+      # wait for the merge to actually land, then fire it ourselves.
+      - name: Dispatch deploy after merge
+        if: steps.pr.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+        run: |
+          set -euo pipefail
+          state=""
+          for _ in $(seq 1 60); do
+            state="$(gh pr view "$PR_URL" --json state --jq .state)"
+            [ "$state" != "OPEN" ] && break
+            sleep 10
+          done
+          if [ "$state" != "MERGED" ]; then
+            echo "PR ended as '$state' (not merged); skipping deploy dispatch."
+            exit 0
+          fi
+          gh workflow run deploy.yml --ref main
+          echo "Dispatched deploy.yml for $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha[0:7])"
