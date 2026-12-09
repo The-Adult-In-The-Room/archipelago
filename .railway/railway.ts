@@ -66,7 +66,8 @@ export default defineRailway(() => {
     healthcheck: "/api/heartbeat",
     replicas: { [region]: 1 },
     deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 2000000000 } }, sleepApplication: true },
-    // Cutover: cdn: { enabled: true } requires a public domain — re-add with the domains.
+    // No CDN: the old project's umami served it uncached; don't edge-cache
+    // the collect API. Service domain (public) stays as-is.
     env: {
       APP_SECRET: preserve(),
       DATABASE_TYPE: preserve(),
@@ -92,6 +93,8 @@ export default defineRailway(() => {
     start: "npm run start -w apps/poe2-tools",
     replicas: { [region]: 1 },
     deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 2000000000 } }, sleepApplication: true },
+    cdn: { enabled: true },
+    networking: { customDomains: { "poe2.rcox.dev": {} } },
   });
 
   const portfolio = service("portfolio", {
@@ -104,6 +107,8 @@ export default defineRailway(() => {
     start: "npm run start -w apps/portfolio",
     replicas: { [region]: 1 },
     deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 2000000000 } }, sleepApplication: true },
+    cdn: { enabled: true },
+    networking: { customDomains: { "rcox.dev": {} } },
   });
 
   const blog = service("blog", {
@@ -116,7 +121,8 @@ export default defineRailway(() => {
     start: "npm run start -w apps/blog",
     replicas: { [region]: 1 },
     deploy: { limitOverride: { containers: { cpu: 2, memoryBytes: 2000000000 } }, sleepApplication: true },
-    // Cutover: cdn + domains together ({ domain: "its-giving-winning.com", port: 8080 }).
+    cdn: { enabled: true },
+    networking: { customDomains: { "its-giving-winning.com": {} } },
   });
 
   const Apps = group("apps", [poe2Tools, portfolio, blog]);
