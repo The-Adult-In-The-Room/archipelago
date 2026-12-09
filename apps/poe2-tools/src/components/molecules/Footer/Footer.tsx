@@ -40,7 +40,7 @@ const Footer = () => {
         <img
           src="https://storage.ko-fi.com/cdn/brandasset/logo_white_stroke.png?"
           alt="Buy Me a Coffee"
-          className="w-13.5 ml-1"
+          className="w-13.5 h-auto self-center ml-1"
         />
       </a>
     </footer>
