@@ -86,5 +86,9 @@ jobs:
             echo "PR ended as '$state' (not merged); skipping deploy dispatch."
             exit 0
           fi
-          gh workflow run deploy.yml --ref main
-          echo "Dispatched deploy.yml for $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha[0:7])"
+          # gh workflow run <filename> resolves the file via a local git
+          # checkout; this job never checks out, so it dies with
+          # "failed to run git: not a git repository". The dispatches REST
+          # endpoint takes the filename directly — no checkout needed.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/dispatches" -f ref=main
+          echo "Dispatched deploy.yml for $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha[0:7]')"
