@@ -19,8 +19,9 @@ const Nav = (): React.JSX.Element => {
           <Link
             key={link.href}
             to={link.href}
-            className="[&.active]:text-primary-a50 flex items-center gap-2 py-2 text-base text-light-a0 no-underline"
+            className="flex items-center gap-2 py-2 text-base no-underline"
             activeProps={{ className: "text-primary-a50" }}
+            inactiveProps={{ className: "text-light-a0" }}
           >
             {Icon && <Icon size={22} />}
             {link.label}
