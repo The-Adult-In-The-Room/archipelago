@@ -1,4 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import {
+  currencyCategories,
+  currencyCategoryLabels,
+} from "#/constants/currency";
 import type { CurrencyCategory } from "#/types";
 
 type CategoryTabsProps = {
@@ -6,22 +10,13 @@ type CategoryTabsProps = {
   currentType: CurrencyCategory;
 };
 
-const categories: { value: CurrencyCategory; label: string }[] = [
-  { value: "Currency", label: "Currency" },
-  { value: "Fragments", label: "Fragments" },
-  { value: "Essences", label: "Essences" },
-  { value: "SoulCores", label: "Soul Cores" },
-  { value: "Runes", label: "Runes" },
-  { value: "Idols", label: "Idols" },
-];
-
 const CategoryTabs = ({
   currentLeague,
   currentType,
 }: CategoryTabsProps): React.JSX.Element => {
   return (
     <nav className="flex flex-wrap gap-2" data-testid="category-tabs">
-      {categories.map(({ value, label }) => (
+      {currencyCategories.map((value) => (
         <Link
           key={value}
           to="/currency"
@@ -33,7 +28,7 @@ const CategoryTabs = ({
               : "bg-surface-a20 text-light-a0 hover:bg-surface-a30"
           }`}
         >
-          {label}
+          {currencyCategoryLabels[value]}
         </Link>
       ))}
     </nav>

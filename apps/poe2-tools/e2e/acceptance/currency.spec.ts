@@ -82,6 +82,49 @@ test.describe("GIVEN the user is on the Market Currency page", () => {
     });
   });
 
+  test("WHEN the page loads THEN all market categories are offered as tabs", async ({
+    currencyPage,
+  }) => {
+    await test.step("GIVEN the user is on the Market Currency page", async () => {
+      await currencyPage.goto();
+    });
+
+    await test.step("THEN previously hidden and new-league categories are visible", async () => {
+      await expect(
+        currencyPage.categoryTabs.getByText("Abyssal Bones"),
+      ).toBeVisible();
+      await expect(currencyPage.categoryTabs.getByText("Omens")).toBeVisible();
+      await expect(
+        currencyPage.categoryTabs.getByText("Liquid Emotions"),
+      ).toBeVisible();
+      await expect(
+        currencyPage.categoryTabs.getByText("Catalysts"),
+      ).toBeVisible();
+      await expect(
+        currencyPage.categoryTabs.getByText("Forgemarks & Bloodmarks"),
+      ).toBeVisible();
+    });
+  });
+
+  test("WHEN the new-league category is selected THEN the URL and table are updated", async ({
+    currencyPage,
+  }) => {
+    await test.step("GIVEN the user is on the Market Currency page", async () => {
+      await currencyPage.goto();
+    });
+
+    await test.step("WHEN the category is changed to Forgemarks & Bloodmarks", async () => {
+      await currencyPage.selectCategory("Forgemarks & Bloodmarks");
+    });
+
+    await test.step("THEN the URL is updated and the forgemark rows are rendered", async () => {
+      await expect(currencyPage.page).toHaveURL(/type=Forgemarks/);
+      await expect(currencyPage.table).toBeVisible();
+      await expect(currencyPage.rows).toHaveCount(11);
+      await expect(currencyPage.rowName(0)).toContainText("Forgemarks 2");
+    });
+  });
+
   test("WHEN the category is changed THEN the URL and table are updated", async ({
     currencyPage,
   }) => {

@@ -1,4 +1,8 @@
 import { render, screen } from "@testing-library/react";
+import {
+  currencyCategories,
+  currencyCategoryLabels,
+} from "#/constants/currency";
 import CategoryTabs from "./CategoryTabs";
 
 vi.mock("@tanstack/react-router", () =>
@@ -16,12 +20,15 @@ describe("<CategoryTabs />", () => {
     });
 
     test("THEN all category tabs are displayed", () => {
-      expect(screen.getByText("Currency")).toBeDefined();
-      expect(screen.getByText("Fragments")).toBeDefined();
-      expect(screen.getByText("Essences")).toBeDefined();
-      expect(screen.getByText("Soul Cores")).toBeDefined();
-      expect(screen.getByText("Runes")).toBeDefined();
-      expect(screen.getByText("Idols")).toBeDefined();
+      const tabs = screen.getByTestId("category-tabs");
+      expect(tabs.querySelectorAll("a")).toHaveLength(
+        currencyCategories.length,
+      );
+      for (const category of currencyCategories) {
+        expect(
+          screen.getByText(currencyCategoryLabels[category]),
+        ).toBeDefined();
+      }
     });
   });
 
