@@ -13,7 +13,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@lhci/cli": "^0.18.0",
-    "@lightpanda/browser": "^2.0.4",
+    "@lightpanda/browser": "^2.0.5",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tanstack/devtools-vite": "^0.8.8",
@@ -30,7 +30,7 @@
     "railway": "^3.26.0",
     "simple-git-hooks": "^2.14.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
