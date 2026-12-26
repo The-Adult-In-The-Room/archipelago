@@ -93,7 +93,7 @@ const DpsCalc = (): React.JSX.Element => {
           type="button"
           onClick={onReset}
           disabled={!hasCalculations}
-          className="self-end bg-transparent text-base font-normal underline disabled:opacity-50 disabled:cursor-not-allowed"
+          className="self-end bg-transparent text-light-a0 text-base font-normal underline hover:text-primary-a50 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Clear
         </button>
@@ -146,7 +146,7 @@ const DpsCalc = (): React.JSX.Element => {
             type="button"
             onClick={onReset}
             disabled={!hasCalculations}
-            className="self-end bg-transparent text-base font-normal underline disabled:opacity-50 disabled:cursor-not-allowed"
+            className="self-end bg-transparent text-light-a0 text-base font-normal underline hover:text-primary-a50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Clear Form
           </button>
